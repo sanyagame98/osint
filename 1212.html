@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>OSINT — виды, применение и обучение в Telegram</title>
+  <meta name="description" content="Полная информация об OSINT: что это, виды, применение, этика и обучение в Telegram." />
+
+  <!-- Шрифты -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
+
+  <!-- Иконки Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer"/>
+
+  <style>
+    :root{
+      /* Красно-фиолетовая палитра */
+      --bg0:#07040a;
+      --bg1:#0c0612;
+      --card: rgba(255,255,255,.05);
+      --card2: rgba(255,255,255,.06);
+      --text:#f5f1ff;
+      --muted:#cbbfe7;
+
+      --accent:#ff2d7a;  /* розово-красный */
+      --accent2:#7a2cff; /* фиолетовый */
+      --accent3:#ff5a2d; /* тёплый акцент */
+      --border: rgba(255,255,255,.12);
+
+      --shadow: 0 20px 60px rgba(0,0,0,.45);
+      --radius: 20px;
+      --max: 1120px;
+    }
+
+    *{ box-sizing:border-box; }
+    html{ scroll-behavior:smooth; }
+    body{
+      margin:0;
+      color:var(--text);
+      font-family: "Manrope", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(1200px 700px at 15% 0%, rgba(255,45,122,.22), transparent 60%),
+        radial-gradient(1000px 650px at 85% 10%, rgba(122,44,255,.22), transparent 58%),
+        radial-gradient(900px 500px at 60% 85%, rgba(255,90,45,.10), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      line-height:1.55;
+      overflow-x:hidden;
+    }
+
+    a{ color:inherit; text-decoration:none; }
+    .container{ width:min(var(--max), calc(100% - 32px)); margin:0 auto; }
+
+    /* Glass top bar */
+    header{
+      position:sticky; top:0; z-index:50;
+      background: rgba(12,6,18,.55);
+      backdrop-filter: blur(12px);
+      border-bottom:1px solid var(--border);
+    }
+    .nav{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:16px; padding:14px 0;
+    }
+
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      font-weight:800;
+      letter-spacing:.2px;
+    }
+    .brand .logo{
+      width:38px;height:38px;border-radius:14px;
+      background:
+        linear-gradient(135deg, rgba(255,45,122,.95), rgba(122,44,255,.90));
+      box-shadow: 0 18px 40px rgba(255,45,122,.18);
+      display:grid;place-items:center;
+      color:#130615;
+      font-weight:900;
+      border:1px solid rgba(255,255,255,.14);
+    }
+    .brand .name{
+      display:flex; flex-direction:column; gap:1px;
+      font-family:"Unbounded", system-ui, sans-serif;
+    }
+    .brand .sub{
+      font-family:"Manrope", system-ui, sans-serif;
+      font-size:12px; color:var(--muted);
+      letter-spacing:.2px;
+      font-weight:600;
+      margin-top:-3px;
+    }
+
+    .menu{ display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
+    .menu a{
+      font-size:14px; color:var(--muted);
+      padding:8px 10px;
+      border-radius:999px;
+      transition:.2s ease;
+      border:1px solid transparent;
+    }
+    .menu a:hover{
+      color:var(--text);
+      background: rgba(255,255,255,.06);
+      border-color: rgba(255,255,255,.10);
+    }
+
+    /* Buttons */
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      padding:10px 14px;
+      border-radius: 999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      cursor:pointer;
+      transition: .2s ease;
+      font-weight:700;
+      white-space:nowrap;
+      box-shadow: 0 10px 25px rgba(0,0,0,.20);
+    }
+    .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.10); }
+    .btn.primary{
+      border-color: rgba(255,45,122,.35);
+      background:
+        linear-gradient(135deg, rgba(255,45,122,.22), rgba(122,44,255,.18));
+      box-shadow: 0 18px 55px rgba(0,0,0,.35);
+      position:relative;
+      overflow:hidden;
+    }
+    .btn.primary::after{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(450px 120px at 20% 20%, rgba(255,255,255,.20), transparent 60%);
+      opacity:.7; pointer-events:none;
+    }
+    .btn i{ font-size:16px; }
+
+    /* Hero */
+    .hero{ padding: 48px 0 22px; }
+    .hero-grid{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:18px;
+      align-items:stretch;
+    }
+    .panel{
+      background: var(--card);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:22px;
+      position:relative;
+      overflow:hidden;
+    }
+    .panel::before{
+      content:"";
+      position:absolute;
+      width:540px;height:540px;
+      left:-240px; top:-320px;
+      background: radial-gradient(circle, rgba(255,45,122,.20), transparent 60%);
+      filter: blur(2px);
+      pointer-events:none;
+    }
+    .panel::after{
+      content:"";
+      position:absolute;
+      width:520px;height:520px;
+      right:-260px; bottom:-320px;
+      background: radial-gradient(circle, rgba(122,44,255,.18), transparent 60%);
+      pointer-events:none;
+    }
+
+    h1{
+      margin:0 0 10px;
+      font-family:"Unbounded", system-ui, sans-serif;
+      font-size: clamp(28px, 3.7vw, 46px);
+      line-height:1.12;
+      letter-spacing:-.6px;
+    }
+    .lead{
+      margin:0 0 16px;
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 70ch;
+      position:relative;
+      z-index:1;
+    }
+    .hero-actions{
+      display:flex; gap:10px; flex-wrap:wrap;
+      position:relative; z-index:1;
+      margin-top: 8px;
+    }
+
+    .chips{
+      display:flex; flex-wrap:wrap; gap:10px;
+      margin-top: 14px;
+      position:relative; z-index:1;
+    }
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      font-size:13px;
+      padding:7px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+    }
+    .chip i{ color: rgba(255,255,255,.85); }
+    .chip strong{ color: var(--accent); }
+
+    /* Side panel */
+    .side h3{
+      margin:0 0 10px;
+      font-family:"Unbounded", system-ui, sans-serif;
+      font-size:16px;
+    }
+    .side p{ margin:0 0 12px; color:var(--muted); font-size:14px; position:relative; z-index:1; }
+
+    .stat{
+      display:flex; gap:12px; align-items:flex-start;
+      padding:12px;
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      margin-top: 10px;
+      position:relative; z-index:1;
+    }
+    .ic{
+      width:38px;height:38px;border-radius:14px;
+      display:grid;place-items:center;
+      background: linear-gradient(135deg, rgba(255,45,122,.18), rgba(122,44,255,.14));
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow: 0 14px 30px rgba(0,0,0,.25);
+      flex:0 0 auto;
+    }
+    .ic i{ color: rgba(255,255,255,.92); }
+    .stat b{ display:block; font-size:14px; }
+    .stat span{ display:block; margin-top:2px; color:var(--muted); font-size:13px; }
+
+    /* Sections */
+    section{ padding: 22px 0; }
+    .section-title{
+      display:flex; align-items:flex-end; justify-content:space-between;
+      gap:14px; margin: 0 0 12px;
+    }
+    .section-title h2{
+      margin:0;
+      font-family:"Unbounded", system-ui, sans-serif;
+      font-size:22px;
+      letter-spacing:-.2px;
+    }
+    .section-title p{ margin:0; color:var(--muted); font-size:14px; }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap:14px;
+    }
+    .card{
+      grid-column: span 6;
+      background: var(--card2);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      padding:16px;
+      box-shadow: 0 14px 35px rgba(0,0,0,.28);
+      position:relative;
+      overflow:hidden;
+    }
+    .card::before{
+      content:"";
+      position:absolute; inset:-1px;
+      background: radial-gradient(500px 160px at 10% 10%, rgba(255,45,122,.14), transparent 60%),
+                  radial-gradient(520px 170px at 90% 20%, rgba(122,44,255,.13), transparent 60%);
+      opacity:.85; pointer-events:none;
+    }
+    .card > *{ position:relative; z-index:1; }
+
+    .card h3{
+      margin:0 0 8px;
+      display:flex; align-items:center; gap:10px;
+      font-size:16px;
+      font-family:"Unbounded", system-ui, sans-serif;
+      letter-spacing:-.1px;
+    }
+    .card h3 i{ color: rgba(255,255,255,.92); }
+    .card p{ margin:0; color:var(--muted); font-size:14px; }
+
+    .list{
+      margin: 10px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .list li{ margin:6px 0; }
+
+    .note{
+      border:1px solid rgba(255,255,255,.12);
+      border-left: 4px solid rgba(255,45,122,.60);
+      padding: 12px 12px;
+      border-radius: 18px;
+      background: rgba(255,45,122,.08);
+      color: var(--muted);
+      font-size:14px;
+      position:relative;
+      overflow:hidden;
+    }
+    .note::after{
+      content:"";
+      position:absolute;
+      right:-80px; top:-80px;
+      width:200px; height:200px;
+      background: radial-gradient(circle, rgba(122,44,255,.22), transparent 60%);
+      pointer-events:none;
+    }
+
+    /* Telegram section */
+    .tg{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+      align-items:stretch;
+    }
+    .tg .big{
+      padding:18px;
+      border-radius: var(--radius);
+      border:1px solid rgba(255,45,122,.28);
+      background:
+        linear-gradient(135deg, rgba(255,45,122,.14), rgba(122,44,255,.11));
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    .tg .big::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background: radial-gradient(550px 200px at 15% 20%, rgba(255,255,255,.12), transparent 60%);
+      pointer-events:none;
+    }
+    .tg h3{
+      margin:0 0 8px;
+      font-family:"Unbounded", system-ui, sans-serif;
+      font-size:18px;
+      position:relative; z-index:1;
+    }
+    .tg p{
+      margin:0 0 12px;
+      color:var(--muted);
+      font-size:14px;
+      position:relative; z-index:1;
+    }
+
+    .handle{
+      display:flex; align-items:center; gap:10px;
+      padding:12px 12px;
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      font-weight:800;
+      position:relative;
+      overflow:hidden;
+    }
+    .handle::before{
+      content:"";
+      position:absolute; inset:-1px;
+      background: radial-gradient(420px 130px at 15% 50%, rgba(255,45,122,.12), transparent 60%),
+                  radial-gradient(420px 130px at 85% 50%, rgba(122,44,255,.12), transparent 60%);
+      opacity:.9; pointer-events:none;
+    }
+    .handle > *{ position:relative; z-index:1; }
+
+    .handle code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      color: #ffd0e1;
+      font-weight:900;
+      background: transparent;
+      padding:0;
+    }
+
+    .copy{
+      margin-left:auto;
+      font-size:12px;
+      font-weight:800;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      padding:7px 10px;
+      border-radius: 999px;
+      cursor:pointer;
+      transition:.2s ease;
+    }
+    .copy:hover{ background: rgba(255,255,255,.10); }
+
+    /* Footer */
+    footer{
+      padding: 26px 0 38px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .footer-grid{
+      display:flex; flex-wrap:wrap; gap:12px;
+      align-items:center; justify-content:space-between;
+      border-top:1px solid rgba(255,255,255,.12);
+      padding-top:16px;
+    }
+
+    /* Glow divider */
+    .divider{
+      height:1px;
+      width:100%;
+      margin: 10px 0 0;
+      background: linear-gradient(90deg, transparent, rgba(255,45,122,.45), rgba(122,44,255,.45), transparent);
+      opacity:.9;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px){
+      .hero-grid{ grid-template-columns: 1fr; }
+      .card{ grid-column: span 12; }
+      .tg{ grid-template-columns: 1fr; }
+      .menu{ display:none; }
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="container">
+    <div class="nav">
+      <div class="brand">
+        <div class="logo"><i class="fa-solid fa-eye"></i></div>
+        <div class="name">
+          <div>OSINT</div>
+          <div class="sub">Open Source Intelligence</div>
+        </div>
+      </div>
+
+      <nav class="menu" aria-label="Навигация">
+        <a href="#about">Что такое</a>
+        <a href="#types">Виды</a>
+        <a href="#ethics">Этика/закон</a>
+        <a href="#learn">Обучение</a>
+      </nav>
+
+      <a class="btn primary" href="https://t.me/soffiya_ya" target="_blank" rel="noopener noreferrer" aria-label="Перейти в Telegram">
+        <i class="fa-brands fa-telegram"></i>
+        В Telegram
+      </a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <div class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="panel">
+          <h1>OSINT — разведка по открытым источникам</h1>
+          <p class="lead">
+            OSINT (Open Source Intelligence) — это методология поиска, сбора, проверки и анализа информации
+            из открытых и легально доступных источников: сайтов, реестров, медиа, публичных баз данных и т.д.
+            Ниже — структурированная база по видам OSINT, применению и ключевым принципам.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn primary" href="#learn"><i class="fa-solid fa-graduation-cap"></i> Начать обучение</a>
+            <a class="btn" href="#types"><i class="fa-solid fa-layer-group"></i> Виды OSINT</a>
+            <a class="btn" href="#ethics"><i class="fa-solid fa-scale-balanced"></i> Этические принципы</a>
+          </div>
+
+          <div class="chips" aria-label="Ключевые тезисы">
+            <div class="chip"><i class="fa-solid fa-lock-open"></i> Источники: <strong>открытые</strong></div>
+            <div class="chip"><i class="fa-solid fa-circle-check"></i> Ключ: <strong>верификация</strong></div>
+            <div class="chip"><i class="fa-solid fa-diagram-project"></i> Аналитика: <strong>связи</strong></div>
+            <div class="chip"><i class="fa-solid fa-shield-heart"></i> Основа: <strong>этика</strong></div>
+          </div>
+
+          <div class="divider"></div>
+        </div>
+
+        <aside class="panel side">
+          <h3><i class="fa-solid fa-sparkles"></i> Где применяется</h3>
+          <p>Журналистика, кибербезопасность, комплаенс, due diligence, HR/рекрутинг, аналитика рисков.</p>
+
+          <div class="stat">
+            <div class="ic"><i class="fa-solid fa-magnifying-glass"></i></div>
+            <div>
+              <b>Поиск и сбор</b>
+              <span>Формирование запросов, карта источников, фиксация находок.</span>
+            </div>
+          </div>
+
+          <div class="stat">
+            <div class="ic"><i class="fa-solid fa-circle-check"></i></div>
+            <div>
+              <b>Проверка</b>
+              <span>Кросс-проверка, контекст, датировка, надежность источника.</span>
+            </div>
+          </div>
+
+          <div class="stat">
+            <div class="ic"><i class="fa-solid fa-brain"></i></div>
+            <div>
+              <b>Анализ</b>
+              <span>Связи, таймлайны, гипотезы, выводы и оформление результата.</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="container">
+      <div class="section-title">
+        <div>
+          <h2>Что такое OSINT</h2>
+          <p>Определение, принципы и этапы процесса.</p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3><i class="fa-solid fa-circle-info"></i> Определение</h3>
+          <p>
+            OSINT — это системный процесс получения инсайтов из открытой информации:
+            от поиска и фильтрации до верификации и аналитической интерпретации.
+          </p>
+          <ul class="list">
+            <li><b>Открытость источников</b>: доступ публичный или по легитимным правилам.</li>
+            <li><b>Методология</b>: повторяемые шаги и документирование.</li>
+            <li><b>Верификация</b>: несколько независимых подтверждений для важных выводов.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3><i class="fa-solid fa-route"></i> Цикл OSINT</h3>
+          <p>Удобная последовательность работы аналитика:</p>
+          <ul class="list">
+            <li>Постановка цели и границ (что ищем и чего НЕ делаем).</li>
+            <li>Сбор данных (источники, запросы, наблюдения).</li>
+            <li>Очистка/нормализация (форматы, дубликаты, контекст).</li>
+            <li>Проверка (кросс-источники, время/гео-привязка).</li>
+            <li>Анализ (связи, таймлайн, гипотезы, выводы).</li>
+            <li>Оформление результата (прозрачные ссылки на источники).</li>
+          </ul>
+        </div>
+
+        <div class="card" style="grid-column: span 12;">
+          <div class="note">
+            <b><i class="fa-solid fa-triangle-exclamation"></i> Важно:</b>
+            OSINT — про <b>законные</b> и <b>этичные</b> методы работы с открытой информацией.
+            Практики незаконного доступа, “пробив”, преследование и причинение вреда — не относятся к корректному OSINT.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TYPES -->
+  <section id="types">
+    <div class="container">
+      <div class="section-title">
+        <div>
+          <h2>Виды OSINT</h2>
+          <p>Ключевые направления (часто комбинируются).</p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3><i class="fa-solid fa-user-secret"></i> People OSINT</h3>
+          <p>Анализ открытого цифрового следа человека.</p>
+          <ul class="list">
+            <li>Публичные профили, публикации, выступления.</li>
+            <li>Таймлайн активности и контекст.</li>
+            <li>Факт-чекинг заявлений и самопрезентации.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3><i class="fa-solid fa-building"></i> Company OSINT</h3>
+          <p>Информация о компаниях, продуктах, рынке и рисках.</p>
+          <ul class="list">
+            <li>Сайты, отчеты, вакансии, пресс-релизы.</li>
+            <li>Репутация: медиа, отзывы, публичные упоминания.</li>
+            <li>Партнерства, структура, география.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3><i class="fa-solid fa-earth-europe"></i> GeoOSINT</h3>
+          <p>Привязка событий к месту и времени по открытым данным.</p>
+          <ul class="list">
+            <li>Карты, снимки местности, открытые геоданные.</li>
+            <li>Сопоставление ориентиров и деталей локации.</li>
+            <li>Проверка хронологии и достоверности контекста.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3><i class="fa-solid fa-hashtag"></i> Media & Social OSINT</h3>
+          <p>Контент-анализ и мониторинг распространения информации.</p>
+          <ul class="list">
+            <li>Мониторинг, поиск первоисточников.</li>
+            <li>Нарративы, сети распространения, триггеры.</li>
+            <li>Проверка контекста материалов (без вреда и нарушений).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3><i class="fa-solid fa-shield-virus"></i> Cyber OSINT</h3>
+          <p>Открытые сигналы для кибербезопасности и защиты.</p>
+          <ul class="list">
+            <li>Высокоуровневый мониторинг угроз и упоминаний.</li>
+            <li>Поверхность присутствия бренда/сервиса.</li>
+            <li>Поиск фейковых страниц и фишинговых клонов.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3><i class="fa-solid fa-chart-line"></i> Competitive OSINT</h3>
+          <p>Анализ конкурентов и стратегических движений.</p>
+          <ul class="list">
+            <li>Цены, позиционирование, обновления продуктов.</li>
+            <li>Сигналы роста: найм, партнерства, экспансия.</li>
+            <li>Анализ аудитории и коммуникации.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ETHICS -->
+  <section id="ethics">
+    <div class="container">
+      <div class="section-title">
+        <div>
+          <h2>Этика и законность</h2>
+          <p>Границы корректного OSINT.</p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3><i class="fa-solid fa-circle-check"></i> Что ок</h3>
+          <ul class="list">
+            <li>Работа с легально доступными источниками.</li>
+            <li>Минимизация персональных данных и уважение приватности.</li>
+            <li>Фиксация дат, ссылок, контекста и неопределенностей.</li>
+            <li>Соблюдение правил площадок и законов вашей юрисдикции.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3><i class="fa-solid fa-ban"></i> Что нельзя</h3>
+          <ul class="list">
+            <li>Незаконный доступ к аккаунтам/сервисам, взлом, “пробив”.</li>
+            <li>Преследование, деанонимизация, публикация чувствительных данных.</li>
+            <li>Сбор данных для причинения вреда или травли.</li>
+            <li>Подделка доказательств и манипуляция контекстом.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="grid-column: span 12;">
+          <div class="note">
+            <b><i class="fa-solid fa-shield-heart"></i> Профессиональный стандарт:</b>
+            верификация, прозрачные источники, минимум риска/ущерба и аккуратная формулировка выводов.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEARN -->
+  <section id="learn">
+    <div class="container">
+      <div class="section-title">
+        <div>
+          <h2>Обучение проходит в Telegram</h2>
+          <p>Переходи в TG, чтобы получить программу и детали.</p>
+        </div>
+      </div>
+
+      <div class="tg">
+        <div class="big">
+          <h3><i class="fa-solid fa-graduation-cap"></i> Формат обучения</h3>
+          <p>
+            Обучение организовано в Telegram: материалы, разборы, задания и обновления — в одном месте.
+            Для доступа и подробностей переходи по кнопке.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn primary" href="https://t.me/soffiya_ya" target="_blank" rel="noopener noreferrer">
+              <i class="fa-brands fa-telegram"></i> Перейти в Telegram
+            </a>
+            <a class="btn" href="#types"><i class="fa-solid fa-layer-group"></i> Сначала виды OSINT</a>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3><i class="fa-solid fa-link"></i> Контакт в TG</h3>
+          <p>Ник/ссылка для перехода:</p>
+
+          <div class="handle" role="group" aria-label="Telegram handle">
+            <i class="fa-brands fa-telegram"></i>
+            <code id="tgHandle">@soffiya_ya</code>
+            <button class="copy" type="button" id="copyBtn" aria-label="Скопировать ник">
+              <i class="fa-regular fa-copy"></i> Копировать
+            </button>
+          </div>
+
+          <p style="margin-top:12px;">
+            Или сразу по ссылке:
+            <span style="color:#ffd0e1;font-weight:800;">t.me/soffiya_ya</span>
+          </p>
+
+          <div class="note" style="margin-top:12px;">
+            <i class="fa-solid fa-bookmark"></i>
+            Добавь в закладки — так проще вернуться к материалам.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>© <span id="year"></span> OSINT • Информация в образовательных целях.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="btn" href="#about"><i class="fa-solid fa-arrow-up"></i> Наверх</a>
+          <a class="btn primary" href="https://t.me/soffiya_ya" target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-telegram"></i> @soffiya_ya
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</main>
+
+<script>
+  // Год
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Копирование ника
+  const copyBtn = document.getElementById('copyBtn');
+  const tgHandle = document.getElementById('tgHandle');
+
+  copyBtn.addEventListener('click', async () => {
+    const text = tgHandle.textContent.trim();
+    try{
+      await navigator.clipboard.writeText(text);
+      const prev = copyBtn.innerHTML;
+      copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Скопировано';
+      setTimeout(() => copyBtn.innerHTML = prev, 1200);
+    }catch(e){
+      const sel = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(tgHandle);
+      sel.removeAllRanges();
+      sel.addRange(range);
+      document.execCommand('copy');
+      sel.removeAllRanges();
+      const prev = copyBtn.innerHTML;
+      copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Скопировано';
+      setTimeout(() => copyBtn.innerHTML = prev, 1200);
+    }
+  });
+</script>
+</body>
+</html>
